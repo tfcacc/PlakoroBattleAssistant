@@ -2659,7 +2659,7 @@ function renderScreenC() {
   const evoWrap = document.getElementById('evolve-btn-wrap');
   evoWrap.innerHTML = '';
   const hasEvolveChance = selectedMoves.some(m => m.name === '進化チャンス！');
-  if (currentPokemon.evolveTo) {
+  if (currentPokemon.evolveTo && hasEvolveChance) {
     const btn = document.createElement('button');
     btn.className = 'btn-evolve';
     btn.textContent = `進化（→ ${currentPokemon.evolveTo}）`;
