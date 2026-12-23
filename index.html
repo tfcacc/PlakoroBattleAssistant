@@ -2658,6 +2658,7 @@ function renderScreenC() {
   document.getElementById('battle-poke-meta').textContent = `弱点: ${currentPokemon.weakness}`;
   const evoWrap = document.getElementById('evolve-btn-wrap');
   evoWrap.innerHTML = '';
+  const hasEvolveChance = selectedMoves.some(m => m.name === '進化チャンス！');
   if (currentPokemon.evolveTo) {
     const btn = document.createElement('button');
     btn.className = 'btn-evolve';
@@ -2670,7 +2671,6 @@ function renderScreenC() {
 function renderBattleMoves() {
   const container = document.getElementById('battle-moves');
   container.innerHTML = '';
-  const hasEvolveChance = selectedMoves.some(m => m.name === '進化チャンス！');
   selectedMoves.forEach((m, idx) => {
     const card = document.createElement('div');
     card.className = 'battle-move-card' + (usedMoveIndex === idx ? ' used' : '');
