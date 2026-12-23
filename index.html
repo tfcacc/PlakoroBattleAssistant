@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>プラコロバトルアシスタント</title>
+<style>
+  :root {
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .type-草 { background: #22c55e; }
+  .type-炎 { background: #ef4444; }
+  .type-水 { background: #3b82f6; }
+  .type-雷 { background: #eab308; color: #1e293b; }
+  .type-超 { background: #a855f7; }
+  .type-闘 { background: #b45309; }
+  .type-悪 { background: #334155; }
+  .type-鋼 { background: #64748b; }
+  .type-竜 { background: #b8860b; }
+  .type-空 { background: #0ea5e9; }
+  .type-無 { background: #94a3b8; }
+  .page-header {
+    background: var(--card);
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .page-header h1 { font-size: 18px; font-weight: 800; }
+  .btn-back {
+    background: #e2e8f0;
+    color: var(--text);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .search-bar {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    margin-bottom: 12px;
+    background: var(--card);
+  }
+  .poke-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .poke-card {
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .poke-card:hover { border-color: var(--primary); }
+  .poke-card .poke-name { font-size: 16px; font-weight: 800; }
+  .poke-card .poke-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .evo-tag {
+    font-size: 10px;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+    display: inline-block;
+    width: fit-content;
+  }
+  .select-status {
+    background: var(--card);
+    padding: 10px 14px;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+  }
+  .count-pill { font-weight: 800; font-size: 15px; color: var(--primary); }
+  .btn-start {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-start:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+  .move-list { display: flex; flex-direction: column; gap: 8px; }
+  .move-select-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    cursor: pointer;
+  }
+  .move-select-card.selected { border-color: var(--primary); background: #eff6ff; }
+  .move-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .move-title-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .move-name { font-size: 15px; font-weight: 800; }
+  .move-dmg { font-size: 15px; font-weight: 800; color: #dc2626; white-space: nowrap; }
+  .move-sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .move-effect { font-size: 12px; color: #334155; background: #f8fafc; padding: 6px 8px; border-radius: 6px; }
+  .check-indicator { font-size: 12px; font-weight: 800; color: var(--primary); margin-left: 4px; }
+  .hp-top-bar {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .hp-box { display: flex; flex-direction: column; gap: 4px; }
+  .hp-label-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 800; }
+  .hp-value { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hp-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .hp-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease, background-color 0.2s ease; background: #22c55e; }
+  .hp-fill.mid { background: #eab308; }
+  .hp-fill.low { background: #ef4444; }
+  .hp-controls { display: flex; gap: 6px; margin-top: 2px; }
+  .hp-btn { flex: 1; border: none; border-radius: 6px; padding: 4px 0; font-size: 13px; font-weight: 800; cursor: pointer; color: #fff; }
+  .hp-btn.minus { background: #ef4444; }
+  .hp-btn.plus { background: #22c55e; }
+  .battle-poke-bar {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .battle-poke-name-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; }
+  .battle-poke-name { font-size: 20px; font-weight: 900; }
+  .btn-evolve {
+    margin-top: 8px;
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+  }
+  .battle-moves { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 560px) { .battle-moves { grid-template-columns: 1fr 1fr; } }
+  .battle-move-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    position: relative;
+  }
+  .battle-move-card.used { background: #e2e8f0; border-color: #94a3b8; opacity: 0.72; }
+  .battle-move-card.used .move-effect { background: #cbd5e1; }
+  .used-badge {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #475569;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .battle-move-card.used .used-badge { display: inline-block; }
+  .battle-footer { margin-top: 14px; display: flex; justify-content: center; gap: 10px; }
+  .btn-reset { background: #64748b; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <section id="screen-a" class="screen active">
+    <div class="page-header">
+      <h1>ポケモンを選択</h1>
+    </div>
+    <input type="text" id="search-input" class="search-bar" placeholder="ポケモン名やタイプで検索...">
+    <div id="poke-grid" class="poke-grid"></div>
+  </section>
+
+  <section id="screen-b" class="screen">
+    <div class="page-header">
+      <button id="btn-b-back" class="btn-back">← 戻る</button>
+      <h1 id="screen-b-title">ワザを4つ選択</h1>
+      <span id="screen-b-type"></span>
+    </div>
+    <div class="select-status">
+      <span id="select-count" class="count-pill">選択中: 0 / 4</span>
+      <button id="btn-start-battle" class="btn-start" disabled>バトル開始</button>
+    </div>
+    <div id="move-select-list" class="move-list"></div>
+  </section>
+
+  <section id="screen-c" class="screen">
+    <div class="hp-top-bar">
+      <div class="hp-box">
+        <div class="hp-label-row">
+          <span>自分</span>
+          <span id="hp-self-text" class="hp-value">120 / 180</span>
+        </div>
+        <div class="hp-track"><div id="hp-self-fill" class="hp-fill" style="width: 66.67%;"></div></div>
+        <div class="hp-controls">
+          <button class="hp-btn minus" onclick="changeHp('self', -10)">-10</button>
+          <button class="hp-btn plus" onclick="changeHp('self', 10)">+10</button>
+        </div>
+      </div>
+      <div class="hp-box">
+        <div class="hp-label-row">
+          <span>相手</span>
+          <span id="hp-opp-text" class="hp-value">120 / 180</span>
+        </div>
+        <div class="hp-track"><div id="hp-opp-fill" class="hp-fill" style="width: 66.67%;"></div></div>
+        <div class="hp-controls">
+          <button class="hp-btn minus" onclick="changeHp('opp', -10)">-10</button>
+          <button class="hp-btn plus" onclick="changeHp('opp', 10)">+10</button>
+        </div>
+      </div>
+    </div>
+    <div class="battle-poke-bar">
+      <div class="battle-poke-name-row">
+        <span id="battle-poke-type"></span>
+        <span id="battle-poke-name" class="battle-poke-name"></span>
+      </div>
+      <div id="battle-poke-meta" style="font-size:12px;color:var(--muted);"></div>
+      <div id="evolve-btn-wrap"></div>
+    </div>
+    <div id="battle-moves" class="battle-moves"></div>
+    <div class="battle-footer">
+      <button class="btn-reset" style="background:#0ea5e9;" onclick="resetHp()">HPリセット（120）</button>
+      <button class="btn-reset" onclick="goToScreenA()">トップ（画面A）に戻る</button>
+    </div>
+  </section>
+</div>
+<script>
+const POKEMON_DATA = [
+  {
+    "name": "フシギダネ",
+    "type": "草",
+    "hp": 120,
+    "weakness": "炎",
+    "pack": "スタートセット フシギダネ 01",
+    "evolveTo": "フシギソウ",
+    "moves": [
+      {
+        "name": "つるのむち",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "はっぱカッター",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "やどりぎのタネ",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×2",
+        "damage": 10,
+        "effect": "効果：次の相手の番、相手のエネコロを1個少なくする、次の自分の番、自分のエネコロを1個多くする。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "くさむすび",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×3",
+        "damage": 30,
+        "effect": "効果：次の相手の番、相手はそのワザを使えない。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "とつげき",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：40ダメージ追加／逆立ち・うつぶせ：このポケモンにも30ダメージ。"
+      },
+      {
+        "name": "ギガドレイン",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：このポケモンのHPを40回復する。"
+      },
+      {
+        "name": "アシッドボム",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×1 無×2",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "アロマストーム",
+        "type": "草",
+        "source": "プロモワザカードパック2026 Vol.1",
+        "energy": "草×4",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：このポケモンのHPを50回復する。"
+      },
+      {
+        "name": "ひっかける",
+        "type": "草",
+        "source": "進化セット フシギバナ 01",
+        "energy": "草×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "プチドレイン",
+        "type": "草",
+        "source": "進化セット フシギバナ 01",
+        "energy": "草×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：このポケモンのHPを20回復する。"
+      },
+      {
+        "name": "タネばくだん",
+        "type": "草",
+        "source": "進化セット フシギバナ 01",
+        "energy": "草×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加。"
+      },
+      {
+        "name": "進化チャンス！",
+        "type": "無",
+        "source": "進化セット フシギバナ 01",
+        "energy": "なし",
+        "damage": 0,
+        "effect": "効果：進化サイコロとキャラコロを同時に振る。進化サイコロで進化が出たらフシギソウに進化し、HPの上限が30上がり、HPも30回復。／キャラコロ：立ち：もう1回自分の番を行う（進化サイコロが失敗でも行う）。"
+      }
+    ]
+  },
+  {
+    "name": "ヒトカゲ",
+    "type": "炎",
+    "hp": 120,
+    "weakness": "水",
+    "pack": "スタートセット ヒトカゲ 02",
+    "evolveTo": "リザード",
+    "moves": [
+      {
+        "name": "ひのこ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "ヒートアップ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×2",
+        "damage": 10,
+        "effect": "効果：次の自分の番、自分のエネコロを2個多くする。／キャラコロ：立ち・あおむけ：効果発動。"
+      },
+      {
+        "name": "かえんほうしゃ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×3",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加／逆立ち・うつぶせ・横向き〈左/右〉：次の自分の番、自分のエネコロを1個少なくする。"
+      },
+      {
+        "name": "ほのおのキバ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×4",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：30ダメージ追加。"
+      },
+      {
+        "name": "フレアストーム",
+        "type": "炎",
+        "source": "通常",
+        "energy": "無×5",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：ついている炎エネルギーの数×10ダメージ追加。"
+      },
+      {
+        "name": "かみなりパンチ",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×1 無×2",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "メタルクロー",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1 無×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "フレイムアップ",
+        "type": "炎",
+        "source": "プロモワザカードパック2026 Vol.1",
+        "energy": "炎×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：次の自分の番、自分のエネコロを2個多くする／逆立ち：次の自分の番、自分のエネコロを2個少なくする。"
+      },
+      {
+        "name": "もやす",
+        "type": "炎",
+        "source": "進化セット リザードン 02",
+        "energy": "炎×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "ほのおのツメ",
+        "type": "炎",
+        "source": "進化セット リザードン 02",
+        "energy": "炎×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "ヒートタックル",
+        "type": "炎",
+        "source": "進化セット リザードン 02",
+        "energy": "炎×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：40ダメージ追加／逆立ち・うつぶせ：このポケモンにも20ダメージ。"
+      },
+      {
+        "name": "進化チャンス！",
+        "type": "無",
+        "source": "進化セット リザードン 02",
+        "energy": "なし",
+        "damage": 0,
+        "effect": "効果：進化サイコロとキャラコロを同時に振る。進化サイコロで進化が出たらリザードに進化し、HPの上限が30上がり、HPも30回復。／キャラコロ：立ち：もう1回自分の番を行う（進化サイコロが失敗でも行う）。"
+      }
+    ]
+  },
+  {
+    "name": "ゼニガメ",
+    "type": "水",
+    "hp": 120,
+    "weakness": "雷",
+    "pack": "スタートセット ゼニガメ 03",
+    "evolveTo": "カメール",
+    "moves": [
+      {
+        "name": "みずでっぽう",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "からにこもる",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×1",
+        "damage": 0,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを20少なくする。／キャラコロ：うつぶせ：このポケモンのHPを30回復する。"
+      },
+      {
+        "name": "みずのはどう",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "シェルアタック",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×3",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを20少なくする。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "バブルこうせん",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×3",
+        "damage": 30,
+        "effect": "効果：次の相手の番、相手のエネコロを1個少なくする。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "ハイドロアンガー",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：残HP40以下で60ダメージ追加。"
+      },
+      {
+        "name": "マッドショット",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×1 無×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加。"
+      },
+      {
+        "name": "カチカチこうら",
+        "type": "水",
+        "source": "プロモワザカードパック2026 Vol.1",
+        "energy": "水×3",
+        "damage": 20,
+        "effect": "キャラコロ：うつぶせ：次の相手の番、このポケモンが受けるダメージを50少なくする。"
+      },
+      {
+        "name": "みずかけ",
+        "type": "水",
+        "source": "進化セット カメックス 03",
+        "energy": "水×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・うつぶせ・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "こうらタックル",
+        "type": "水",
+        "source": "進化セット カメックス 03",
+        "energy": "水×2",
+        "damage": 20,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを10少なくする。／キャラコロ：立ち・逆立ち・うつぶせ：効果発動。"
+      },
+      {
+        "name": "かいてんアタック",
+        "type": "水",
+        "source": "進化セット カメックス 03",
+        "energy": "水×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・うつぶせ・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "進化チャンス！",
+        "type": "無",
+        "source": "進化セット カメックス 03",
+        "energy": "なし",
+        "damage": 0,
+        "effect": "効果：進化サイコロとキャラコロを同時に振る。進化サイコロで進化が出たらカメールに進化し、HPの上限が30上がり、HPも30回復。／キャラコロ：立ち：もう1回自分の番を行う（進化サイコロが失敗でも行う）。"
+      }
+    ]
+  },
+  {
+    "name": "ピカチュウ",
+    "type": "雷",
+    "hp": 120,
+    "weakness": "闘",
+    "pack": "スタートセット ピカチュウ 04",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "かじる",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "でんきショック",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×2",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "エレキラッシュ",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×2",
+        "damage": 20,
+        "effect": "効果：弱点を無視／成功時もう1回使用可。／キャラコロ：立ち・あおむけ：もう1回使用可。"
+      },
+      {
+        "name": "１０まんボルト",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加（逆立ち・あおむけ・うつぶせ：次の自分の番、自分のエネコロを2個少なくする）。"
+      },
+      {
+        "name": "かみなり",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：60ダメージ追加。"
+      },
+      {
+        "name": "ボルテッカー",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×4",
+        "damage": 40,
+        "effect": "効果：このポケモンにも30ダメージ。／キャラコロ：立ち・あおむけ・うつぶせ：40ダメージ追加。"
+      },
+      {
+        "name": "アイアンテール",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：次の相手の番、このポケモンが受けるダメージを10少なくする。"
+      },
+      {
+        "name": "クリティカルボルト",
+        "type": "雷",
+        "source": "体験会ワザカードパック Vol.1-1",
+        "energy": "雷×4",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：60ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "イーブイ",
+    "type": "無",
+    "hp": 120,
+    "weakness": "闘",
+    "pack": "スタートセット イーブイ 05",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "しっぽではたく",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "たいあたり",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×2",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "とっしん",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×2",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加／逆立ち・うつぶせ：このポケモンにも20ダメージ。"
+      },
+      {
+        "name": "はねまわる",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×3",
+        "damage": 0,
+        "effect": "キャラコロ：立ち：70／前後：40／下左右：20ダメージ与える。"
+      },
+      {
+        "name": "ぜんりょくダッシュ",
+        "type": "無",
+        "source": "通常",
+        "energy": "無×5",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：40ダメージ追加。"
+      },
+      {
+        "name": "あまえる",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×1",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手のエネコロを2個少なくする。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "かみつく",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×1 無×2",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "ねころぶ",
+        "type": "無",
+        "source": "プロモカードパック Vol.1-2 配布 2026-09-01〜",
+        "energy": "空×2",
+        "damage": 0,
+        "effect": "効果：このポケモンのHPを10回復する。／キャラコロ：あおむけ・うつぶせ：さらにこのポケモンのHPを20回復する。"
+      }
+    ]
+  },
+  {
+    "name": "ミュウ",
+    "type": "超",
+    "hp": 120,
+    "weakness": "悪",
+    "pack": "スタートセット ミュウ 06",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "ねんりき",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "サイケこうせん",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・逆立ち：30ダメージ追加。"
+      },
+      {
+        "name": "バリアー",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×2",
+        "damage": 0,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを20少なくする。／キャラコロ：立ち・あおむけ：受けるダメージをさらに30少なくする。"
+      },
+      {
+        "name": "メモリースキップ",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×2",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手はそのワザを使えない。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "サイコショット",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・逆立ち・あおむけ・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "サイコキネシス",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×3",
+        "damage": 20,
+        "effect": "効果：相手がエネコロ3個を振り最多タイプ数×10追加。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "リフレクション",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×4",
+        "damage": 0,
+        "effect": "効果：相手が選んだワザのダメージを相手に与える。／キャラコロ：立ち・横向き〈左/右〉：与ダメージ2倍。"
+      },
+      {
+        "name": "ミラクルビーム",
+        "type": "超",
+        "source": "プロモワザカード（2026年12月6日〜）",
+        "energy": "超×2",
+        "damage": 10,
+        "effect": "キャラコロ：立ち：50ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "カイロス",
+    "type": "草",
+    "hp": 120,
+    "weakness": "空",
+    "pack": "たんけん",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "しゅうちゅう",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×1",
+        "damage": 0,
+        "effect": "効果：次の自分の番、自分のエネコロを2個多くする。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "たえる",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×2",
+        "damage": 0,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを20少なくする。／キャラコロ：立ち・あおむけ・うつぶせ：受けるダメージをさらに20少なくする。"
+      },
+      {
+        "name": "つのでたたく",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加。"
+      },
+      {
+        "name": "ハサミギロチン",
+        "type": "無",
+        "source": "通常",
+        "energy": "草×5",
+        "damage": 0,
+        "effect": "効果：キャラコロが上向きなら150ダメージ与える。／キャラコロ：立ち：150ダメージ与える。"
+      },
+      {
+        "name": "かわらわり",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×1",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "チャージばさみ",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×2",
+        "damage": 20,
+        "effect": "効果：次の自分の番、自分のエネコロを1個多くする。／キャラコロ：立ち・あおむけ：効果発動。"
+      },
+      {
+        "name": "ぎゃくじょうスイング",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×3",
+        "damage": 10,
+        "effect": "効果：前の自分の番、自分のワザのエネコロが失敗していたら40ダメージ追加。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "とつげき",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加／逆立ち・うつぶせ：このポケモンにも20ダメージ。"
+      },
+      {
+        "name": "ひっさつばさみ",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×4",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：80ダメージ追加。"
+      },
+      {
+        "name": "じごくぐるま",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×1 無×3",
+        "damage": 30,
+        "effect": "効果：このポケモンにも20ダメージ。／キャラコロ：立ち・逆立ち・あおむけ・うつぶせ：30ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "ファイヤー",
+    "type": "炎",
+    "hp": 120,
+    "weakness": "水",
+    "pack": "たんけん",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "ほのおのつばさ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×2",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加／横向き〈左/右〉：このポケモンにも20ダメージ。"
+      },
+      {
+        "name": "ねっぷう",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "かえんほうしゃ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ：40ダメージ追加／逆立ち・うつぶせ・横向き〈左/右〉：次の自分の番、自分のエネコロを2個少なくする。"
+      },
+      {
+        "name": "フレアドライブ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×5",
+        "damage": 50,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：40ダメージ追加／逆立ち・横向き〈左/右〉：このポケモンにも40ダメージ。"
+      },
+      {
+        "name": "ぼうふう",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1 無×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：60ダメージ追加。"
+      },
+      {
+        "name": "ヒートブレス",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×3",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ：40ダメージ追加／逆立ち・うつぶせ：このポケモンにも30ダメージ。"
+      },
+      {
+        "name": "もえつきる",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×4",
+        "damage": 80,
+        "effect": "効果：一部の向きでこのワザは失敗する。／キャラコロ：あおむけ・うつぶせ・逆立ち：失敗（残りは80）。"
+      },
+      {
+        "name": "ウイングラッシュ",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "ほのおのうず",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：40ダメージ追加／逆立ち・うつぶせ・横向き〈左/右〉：次の自分の番、自分のエネコロを2個少なくする。"
+      },
+      {
+        "name": "そらをとぶ",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1 無×2",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンはワザのダメージを受けない。／キャラコロ：立ち・横向き〈左/右〉：ダメージ回避／逆立ち・あおむけ・うつぶせ：失敗。"
+      }
+    ]
+  },
+  {
+    "name": "フリーザー",
+    "type": "水",
+    "hp": 120,
+    "weakness": "鋼",
+    "pack": "たんけん",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "フリーズダイブ",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "アイスショット",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "コールドブレス",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×3",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手のエネコロを2個少なくする。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ぜったいれいど",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×4",
+        "damage": 40,
+        "effect": "効果：次の相手の番、相手のエネコロを2個少なくする。さらにキャラコロを振れない。／キャラコロ：立ち・あおむけ：効果発動。"
+      },
+      {
+        "name": "そらをとぶ",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1 無×2",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンはワザのダメージを受けない。／キャラコロ：立ち・横向き〈左/右〉：ダメージ回避／逆立ち・あおむけ・うつぶせ：失敗。"
+      },
+      {
+        "name": "アイスウイング",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×2",
+        "damage": 10,
+        "effect": "効果：次の相手の番、相手のエネコロを1個少なくする。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "いてつくやいば",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×3",
+        "damage": 30,
+        "effect": "効果：次の相手の番、相手はキャラコロを振れない。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ブリザードストーム",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×4",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：30ダメージ追加。"
+      },
+      {
+        "name": "エアカッター",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1 無×3",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "はねやすめ",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×2",
+        "damage": 0,
+        "effect": "効果：このポケモンのHPを20回復する。／キャラコロ：立ち・横向き〈左/右〉：さらにこのポケモンのHPを20回復する。"
+      }
+    ]
+  },
+  {
+    "name": "サンダー",
+    "type": "雷",
+    "hp": 120,
+    "weakness": "闘",
+    "pack": "たんけん",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "でんじフラッシュ",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "でんきショック",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "ボルトラッシュ",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×4",
+        "damage": 10,
+        "effect": "効果：キャラコロを合計3回振り、成功するたびに30ダメージ追加。／キャラコロ：立ち・横向き〈左/右〉：成功ごとに30ダメージ追加。"
+      },
+      {
+        "name": "つばめがえし",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "バリバリウイング",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1 無×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：40ダメージ追加。"
+      },
+      {
+        "name": "サンダーチェイン",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×4",
+        "damage": 30,
+        "effect": "効果：キャラコロ成功で30ダメージ追加、失敗するまで繰り返す。／キャラコロ：立ち・あおむけ・うつぶせ：成功ごとに30ダメージ追加。"
+      },
+      {
+        "name": "ほうでん",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "エレキアロー",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "ダブルサンダー",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×1",
+        "damage": 0,
+        "effect": "効果：キャラコロを合計2回振り、成功するたびに20ダメージ追加。／キャラコロ：立ち・あおむけ・うつぶせ：成功ごとに20ダメージ追加。"
+      },
+      {
+        "name": "そらをとぶ",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1 無×2",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンはワザのダメージを受けない。／キャラコロ：立ち・横向き〈左/右〉：ダメージ回避／逆立ち・あおむけ・うつぶせ：失敗。"
+      }
+    ]
+  },
+  {
+    "name": "イワーク",
+    "type": "闘",
+    "hp": 120,
+    "weakness": "草",
+    "pack": "たんけん",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "ぶつかる",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：10ダメージ追加。"
+      },
+      {
+        "name": "いわなだれ",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "ワイルドタックル",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加／逆立ち・うつぶせ・横向き〈左/右〉：このポケモンにも20ダメージ。"
+      },
+      {
+        "name": "がんせきバリア",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×4",
+        "damage": 40,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを50少なくする。／キャラコロ：立ち・あおむけ：効果発動。"
+      },
+      {
+        "name": "アイアンテール",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1 無×2",
+        "damage": 20,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを10少なくする。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "がんせきタックル",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×2",
+        "damage": 10,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを10少なくする。／キャラコロ：立ち・横向き〈左/右〉：受けるダメージをさらに20少なくする。"
+      },
+      {
+        "name": "いわおとし",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "ロックウォール",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×3",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを30少なくする。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ハードインパクト",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×4",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加／逆立ち：次の自分の番、自分のエネコロを1個少なくする。"
+      },
+      {
+        "name": "ジャイロボール",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1 無×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：相手もキャラコロを振り、相手が逆立ち・うつぶせなら60ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "ベトベター",
+    "type": "悪",
+    "hp": 120,
+    "weakness": "闘",
+    "pack": "たんけん",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "どくガス",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×1",
+        "damage": 10,
+        "effect": "効果：次の相手の番、相手のエネコロを1個少なくする。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ベトベトなげ",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "どくどくヒール",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×3",
+        "damage": 30,
+        "effect": "効果：前の自分の番「どくガス」が成功していたら、このポケモンのHPを30回復。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ヘドロでかこむ",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×3",
+        "damage": 30,
+        "effect": "効果：相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "ベノムパンチ",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "ベノムスリップ",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×2",
+        "damage": 20,
+        "effect": "効果：相手もキャラコロを振り、相手がうつぶせ・逆立ち・横向き〈左/右〉なら20ダメージ追加。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "どくどくボンバー",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×3",
+        "damage": 30,
+        "effect": "効果：前の自分の番「どくガス」が成功していたら30ダメージ追加。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "ヘドロタックル",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：40ダメージ追加／逆立ち・あおむけ・うつぶせ：このポケモンにも20ダメージ。"
+      },
+      {
+        "name": "いやがらせベノム",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×4",
+        "damage": 20,
+        "effect": "効果：前の相手の番、相手のワザのエネコロが失敗していたら50ダメージ追加。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      }
+    ]
+  },
+  {
+    "name": "ゲンガー",
+    "type": "悪",
+    "hp": 120,
+    "weakness": "超",
+    "pack": "スタートセット ゲンガー 07・発売日 2026-09-12",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "ホロウショット",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "かげしばり",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×3",
+        "damage": 30,
+        "effect": "効果：次の相手の番、相手はキャラコロを振れない。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "まっさかさま",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×2",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手のキャラコロの向きを逆立ちにする。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ファントムトリック",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×4",
+        "damage": 10,
+        "effect": "効果：相手はキャラコロを3回振り、逆立ち・うつぶせが出るたび40ダメージ追加。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ガスでつつむ",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "サイコウェーブ",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×1 無×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "ヘドロばくだん",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：20ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "メタグロス",
+    "type": "鋼",
+    "hp": 120,
+    "weakness": "炎",
+    "pack": "スタートセット メタグロス 08・発売日 2026-09-12",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "ビーム",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "ヘビーボンバー",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：40ダメージ追加／逆立ち・あおむけ・うつぶせ：次の自分の番、自分のエネコロを2個少なくする。"
+      },
+      {
+        "name": "しそくえんざん",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×2",
+        "damage": 20,
+        "effect": "効果：次の自分の番、自分が振るキャラコロの向きを、このワザで出たキャラコロの向きにする。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ストレートスタンプ",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "コメットパンチ",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：40ダメージ追加。"
+      },
+      {
+        "name": "だいばくはつ",
+        "type": "無",
+        "source": "通常",
+        "energy": "無×5",
+        "damage": 100,
+        "effect": "効果：このポケモンにも120ダメージ（立ちなら自分へのダメージをなくす）。／キャラコロ：立ち：自分へのダメージをなくす。"
+      },
+      {
+        "name": "ワイドプレス",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×2",
+        "damage": 20,
+        "effect": "キャラコロ：横向き〈左/右〉：30ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "ルカリオ",
+    "type": "闘",
+    "hp": 120,
+    "weakness": "炎",
+    "pack": "スタートセット ルカリオ 09・発売日 2026-09-12",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "キック",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：10ダメージ追加。"
+      },
+      {
+        "name": "はどうだん",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：残HP40以下で50ダメージ追加。"
+      },
+      {
+        "name": "はどうナックル",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：残HP80以下で30ダメージ追加。"
+      },
+      {
+        "name": "オーラづき",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：残HP80以下で次の相手の番 被ダメージ-20。"
+      },
+      {
+        "name": "はっけい",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×2",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手のエネコロを1個少なくする。／キャラコロ：立ち・あおむけ：効果発動。"
+      },
+      {
+        "name": "メタルクロー",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1 無×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "まわしげり",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "ゲッコウガ",
+    "type": "水",
+    "hp": 120,
+    "weakness": "草",
+    "pack": "たんけんボックス02",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "たきのぼり",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "へんげぎり",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×2",
+        "damage": 20,
+        "effect": "効果：自分のエネコロを1個選び、カスタムチップを好きなだけつけ替える（自分の持っているカスタムチップを使う）。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "みずしゅりけん",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×3",
+        "damage": 0,
+        "effect": "効果：このワザはキャラコロを合計3回振る。／キャラコロ：立ち・横向き〈左/右〉：成功するたび20ダメージ追加。"
+      },
+      {
+        "name": "かげうち",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×1 無×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "つじぎり",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×1 無×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：30ダメージ追加。"
+      },
+      {
+        "name": "みずでっぽう",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "かすみぎり",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "ぶんしんのじゅつ",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×4",
+        "damage": 0,
+        "effect": "効果：このワザはキャラコロを合計2回振る。／キャラコロ：立ち・横向き〈左/右〉：成功するたび40ダメージ追加。"
+      },
+      {
+        "name": "くさわけ",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×1 無×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "けたぐり",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×1 無×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "カヌチャン",
+    "type": "超",
+    "hp": 120,
+    "weakness": "炎",
+    "pack": "たんけんボックス02",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "たたく",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "ようせいのかぜ",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×2",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加。"
+      },
+      {
+        "name": "ハンマーストライク",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×3",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：60ダメージ追加／逆立ち・横向き〈左/右〉：次の自分の番、自分のエネコロを2個少なくする。"
+      },
+      {
+        "name": "じゃれつく",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×4",
+        "damage": 10,
+        "effect": "効果：次の相手の番、相手の振るエネコロを1個少なくする。／キャラコロ：立ち・横向き〈左/右〉：40ダメージ追加。"
+      },
+      {
+        "name": "メタルクロー",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1 無×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "どつく",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "ドレインキッス",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×2",
+        "damage": 10,
+        "effect": "効果：このポケモンのHPを10回復する。／キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "なきわめく",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×3",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：30ダメージ追加。"
+      },
+      {
+        "name": "ワイルドスタンプ",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×3",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：50ダメージ追加／逆立ち・あおむけ・うつぶせ：このポケモンにも30ダメージ。"
+      },
+      {
+        "name": "ワンダーインパクト",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×4",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：60ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "ヤミラミ",
+    "type": "悪",
+    "hp": 120,
+    "weakness": "超",
+    "pack": "たんけんボックス02",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "ツメでひっかく",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：10ダメージ追加。"
+      },
+      {
+        "name": "だましうち",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "ほりかえす",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×2",
+        "damage": 30,
+        "effect": "効果：次の相手のワザで振ったエネコロを1個選び、振りなおさせる（振りなおすエネコロは自分が選ぶ）。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "そそのかす",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×3",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手が使うワザは自分が選ぶ。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "こごえるかぜ",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×1",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "ダーククロー",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち：30ダメージ追加。"
+      },
+      {
+        "name": "ころばす",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×2",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手のキャラコロの向きをうつぶせにする。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "あくのはどう",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "ジュエルフラッシュ",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×4",
+        "damage": 50,
+        "effect": "効果：次の相手のワザで振ったエネコロを2個選び、振りなおさせる（振りなおすエネコロは自分が選ぶ）。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "サイケこうせん",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×2",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "ボスゴドラ",
+    "type": "鋼",
+    "hp": 120,
+    "weakness": "闘",
+    "pack": "たんけんボックス02",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "メタルクロー",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち：30ダメージ追加。"
+      },
+      {
+        "name": "はがねのずつき",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×2",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "タイラントシールド",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×3",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージが40以下なら、そのダメージを受けない。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "とつげき",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ：40ダメージ追加／逆立ち・うつぶせ：このポケモンにも40ダメージ。"
+      },
+      {
+        "name": "がんせきふうじ",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×1 無×3",
+        "damage": 30,
+        "effect": "効果：次の相手の番、相手の振るエネコロを1個少なくする。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "ぶつかる",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "こうてつボディ",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×2",
+        "damage": 20,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージが30以下なら、そのダメージを受けない。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "パワフルスチール",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：前の相手番に被ダメなしなら40ダメージ追加。"
+      },
+      {
+        "name": "アイアンヘッド",
+        "type": "鋼",
+        "source": "通常",
+        "energy": "鋼×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：20ダメージ追加。"
+      },
+      {
+        "name": "れいとうパンチ",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×1 無×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "レックウザ",
+    "type": "竜",
+    "hp": 120,
+    "weakness": "竜",
+    "pack": "たんけんボックス02",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "ひきさく",
+        "type": "竜",
+        "source": "通常",
+        "energy": "炎×1",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "りゅうのはどう",
+        "type": "竜",
+        "source": "通常",
+        "energy": "炎×2",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加／逆立ち・うつぶせ：次の自分の番、自分のエネコロを2個少なくする。"
+      },
+      {
+        "name": "ワイドブレイカー",
+        "type": "竜",
+        "source": "通常",
+        "energy": "炎×2 雷×1",
+        "damage": 30,
+        "effect": "効果：次の相手の番、相手の振るエネコロを1個少なくする。／キャラコロ：横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "げきりんランページ",
+        "type": "竜",
+        "source": "通常",
+        "energy": "炎×3 雷×2",
+        "damage": 60,
+        "effect": "キャラコロ：立ち・あおむけ：60ダメージ追加。"
+      },
+      {
+        "name": "ドラゴンフレイム",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×2 無×2",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加／逆立ち・あおむけ・うつぶせ：このポケモンにも30ダメージ。"
+      },
+      {
+        "name": "たつまき",
+        "type": "竜",
+        "source": "通常",
+        "energy": "雷×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：10ダメージ追加。"
+      },
+      {
+        "name": "ドラゴンクロー",
+        "type": "竜",
+        "source": "通常",
+        "energy": "炎×1 雷×1",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "ドラゴンテール",
+        "type": "竜",
+        "source": "通常",
+        "energy": "炎×1 雷×2",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "ドラゴンバースト",
+        "type": "竜",
+        "source": "通常",
+        "energy": "炎×1 無×3",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ：エネコロで出た雷の数×20追加。"
+      },
+      {
+        "name": "かみなり",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：60ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "ラッキー",
+    "type": "無",
+    "hp": 120,
+    "weakness": "闘",
+    "pack": "たんけんボックス02",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "はたく",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "チャンスタックル",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×2",
+        "damage": 20,
+        "effect": "効果：次の自分の番、キャラコロを1回振りなおせる。／キャラコロ：立ち：1回ではなく2回振りなおせる。"
+      },
+      {
+        "name": "まるまるアタック",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち：50ダメージ追加。"
+      },
+      {
+        "name": "ドレインビンタ",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×4",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：このポケモンのHPを50回復する。"
+      },
+      {
+        "name": "シャドーボール",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×1 無×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加。"
+      },
+      {
+        "name": "ひらてうち",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "タマゴうみ",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×2",
+        "damage": 0,
+        "effect": "効果：このポケモンのHPを20回復する。／キャラコロ：立ち：HPをすべて回復。"
+      },
+      {
+        "name": "ラッキーパンチ",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：次の自分の番キャラコロを1回振りなおせる。"
+      },
+      {
+        "name": "ぶちかます",
+        "type": "無",
+        "source": "通常",
+        "energy": "空×4",
+        "damage": 40,
+        "effect": "キャラコロ：立ち：60ダメージ追加。"
+      },
+      {
+        "name": "かえんほうしゃ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×1 無×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：30ダメージ追加／逆立ち：次の自分の番、自分のエネコロを1個少なくする。"
+      }
+    ]
+  },
+  {
+    "name": "チルタリス",
+    "type": "空",
+    "hp": 120,
+    "weakness": "水",
+    "pack": "スタートセット チルタリス 10",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "つつく",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×1",
+        "damage": 10,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "ふわふわひこう",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×2",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手が使うワザのキャラコロで横向き〈左/右〉が出たなら、そのワザのダメージを受けない（ダメージ以外の効果は受ける）。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "はねやすめ",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×2",
+        "damage": 0,
+        "effect": "効果：このポケモンのHPを20回復する。／キャラコロ：立ち・横向き〈左/右〉：さらにこのポケモンのHPを20回復する。"
+      },
+      {
+        "name": "つばめがえし",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加。"
+      },
+      {
+        "name": "そらをとぶ",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×3",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：次の相手の番、ワザのダメージを受けない／逆立ち・あおむけ・うつぶせ：このワザは失敗する。"
+      },
+      {
+        "name": "ゴッドバード",
+        "type": "空",
+        "source": "通常",
+        "energy": "空×4",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・あおむけ：50ダメージ追加／逆立ち・うつぶせ：次の自分の番、自分のエネコロを2個少なくする。"
+      },
+      {
+        "name": "ムーンフォース",
+        "type": "超",
+        "source": "通常",
+        "energy": "超×1 無×3",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：相手が竜タイプなら40ダメージ追加。"
+      },
+      {
+        "name": "スリーピーソング",
+        "type": "空",
+        "source": "プロモワザカード（2026年12月6日〜）",
+        "energy": "空×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：次の相手の番、相手が使うワザのキャラコロでうつぶせ・横向き〈左/右〉が出たなら、そのワザは失敗する。"
+      }
+    ]
+  },
+  {
+    "name": "カイリュー",
+    "type": "竜",
+    "hp": 120,
+    "weakness": "竜",
+    "pack": "スタートセット カイリュー 11",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "りゅうのはどう",
+        "type": "竜",
+        "source": "通常",
+        "energy": "水×1 雷×1",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加／逆立ち・うつぶせ：次の自分の番、自分のエネコロを1個少なくする。"
+      },
+      {
+        "name": "ツメできりさく",
+        "type": "竜",
+        "source": "通常",
+        "energy": "雷×2",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "たたきつぶす",
+        "type": "竜",
+        "source": "通常",
+        "energy": "水×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：30ダメージ追加。"
+      },
+      {
+        "name": "ドラゴンブラスト",
+        "type": "竜",
+        "source": "通常",
+        "energy": "水×3 雷×2",
+        "damage": 60,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：40ダメージ追加。"
+      },
+      {
+        "name": "スケイルプレス",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×2 無×2",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを50少なくする。／キャラコロ：立ち・あおむけ：効果発動。"
+      },
+      {
+        "name": "ハリケーンテール",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×2 無×2",
+        "damage": 20,
+        "effect": "効果：このワザはキャラコロを合計3回振る。／キャラコロ：立ち・横向き〈左/右〉：成功するたび20ダメージ追加。"
+      },
+      {
+        "name": "しんそく",
+        "type": "無",
+        "source": "通常",
+        "energy": "無×4",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：40ダメージ追加。"
+      },
+      {
+        "name": "ストームコール",
+        "type": "竜",
+        "source": "プロモワザカード（2026年12月6日〜）",
+        "energy": "水×2 雷×2",
+        "damage": 30,
+        "effect": "キャラコロ：立ち：次の自分の番、自分のエネコロを2個多くする。"
+      }
+    ]
+  },
+  {
+    "name": "フシギソウ",
+    "type": "草",
+    "hp": 150,
+    "weakness": "炎",
+    "pack": "進化セット フシギバナ 01・エネコロ4個（フシギダネから進化）",
+    "evolveTo": "フシギバナ",
+    "moves": [
+      {
+        "name": "リーフタックル",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：20ダメージ追加。"
+      },
+      {
+        "name": "ねむりごな",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×4",
+        "damage": 20,
+        "effect": "効果：次の相手の番、相手のワザのキャラコロでうつぶせ・横向き〈左/右〉が出たら、そのワザは失敗。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "メガドレイン",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×5",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ：このポケモンのHPを50回復する。"
+      },
+      {
+        "name": "進化チャンス！",
+        "type": "無",
+        "source": "通常",
+        "energy": "なし",
+        "damage": 0,
+        "effect": "効果：進化サイコロとキャラコロを同時に振る。進化サイコロで進化が出たらフシギバナに進化し、HPの上限が30上がり、HPも30回復。／キャラコロ：立ち：もう1回自分の番を行う（進化サイコロが失敗でも行う）。"
+      }
+    ]
+  },
+  {
+    "name": "フシギバナ",
+    "type": "草",
+    "hp": 180,
+    "weakness": "炎",
+    "pack": "進化セット フシギバナ 01・エネコロ5個（フシギソウから進化）",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "パワードレイン",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×5",
+        "damage": 30,
+        "effect": "効果：次の相手の番、相手のエネコロを2個少なくする。／キャラコロ：立ち・あおむけ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "こうごうせい",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×5",
+        "damage": 0,
+        "effect": "効果：このポケモンのHPを20回復する。／キャラコロ：立ち・うつぶせ：さらにこのポケモンのHPを40回復する。"
+      },
+      {
+        "name": "リーフストーム",
+        "type": "草",
+        "source": "通常",
+        "energy": "草×6",
+        "damage": 50,
+        "effect": "キャラコロ：立ち・あおむけ：50ダメージ追加。"
+      },
+      {
+        "name": "ブロッサムトルネード",
+        "type": "草",
+        "source": "通常",
+        "energy": "無×7",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ：エネコロで出た草の数×10 HP回復。"
+      },
+      {
+        "name": "ポイズンウィップ",
+        "type": "悪",
+        "source": "通常",
+        "energy": "悪×1 無×5",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：次の相手の番、相手はそのワザを使えない。"
+      }
+    ]
+  },
+  {
+    "name": "リザード",
+    "type": "炎",
+    "hp": 150,
+    "weakness": "水",
+    "pack": "進化セット リザードン 02・エネコロ4個（ヒトカゲから進化）",
+    "evolveTo": "リザードン",
+    "moves": [
+      {
+        "name": "ひをはく",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ：40ダメージ追加。"
+      },
+      {
+        "name": "あついえんまく",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×4",
+        "damage": 30,
+        "effect": "効果：次の相手の番、相手のワザのキャラコロで逆立ち・うつぶせが出たら、そのワザは失敗。／キャラコロ：立ち・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "フレアテール",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×5",
+        "damage": 50,
+        "effect": "キャラコロ：立ち・あおむけ：30ダメージ追加／逆立ち・うつぶせ：このワザは失敗する。"
+      },
+      {
+        "name": "進化チャンス！",
+        "type": "無",
+        "source": "通常",
+        "energy": "なし",
+        "damage": 0,
+        "effect": "効果：進化サイコロとキャラコロを同時に振る。進化サイコロで進化が出たらリザードンに進化し、HPの上限が30上がり、HPも30回復。／キャラコロ：立ち：もう1回自分の番を行う（進化サイコロが失敗でも行う）。"
+      }
+    ]
+  },
+  {
+    "name": "リザードン",
+    "type": "炎",
+    "hp": 180,
+    "weakness": "水",
+    "pack": "進化セット リザードン 02・エネコロ5個（リザードから進化）",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "フレイムアクセル",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×4",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：次の自分の番、自分のエネコロを2個多くする。"
+      },
+      {
+        "name": "ほのおのつばさ",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×5",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：40ダメージ追加／逆立ち：このポケモンにも30ダメージ。"
+      },
+      {
+        "name": "フレアストーム",
+        "type": "炎",
+        "source": "通常",
+        "energy": "無×7",
+        "damage": 30,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：ついている炎エネルギーの数×10ダメージ追加。"
+      },
+      {
+        "name": "ブラストバーン",
+        "type": "炎",
+        "source": "通常",
+        "energy": "炎×8",
+        "damage": 100,
+        "effect": "キャラコロ：立ち・あおむけ：100ダメージ追加。"
+      },
+      {
+        "name": "かみなりパンチ",
+        "type": "雷",
+        "source": "通常",
+        "energy": "雷×1 無×5",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ・横向き〈左/右〉：30ダメージ追加。"
+      }
+    ]
+  },
+  {
+    "name": "カメール",
+    "type": "水",
+    "hp": 150,
+    "weakness": "雷",
+    "pack": "進化セット カメックス 03・エネコロ4個（ゼニガメから進化）",
+    "evolveTo": "カメックス",
+    "moves": [
+      {
+        "name": "スプラッシュ",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×3",
+        "damage": 20,
+        "effect": "キャラコロ：立ち・横向き〈左/右〉：30ダメージ追加。"
+      },
+      {
+        "name": "こうらプレス",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×4",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを30少なくする。／キャラコロ：立ち・あおむけ・うつぶせ：効果発動。"
+      },
+      {
+        "name": "アクアテール",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×5",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・うつぶせ：30ダメージ追加。"
+      },
+      {
+        "name": "進化チャンス！",
+        "type": "無",
+        "source": "通常",
+        "energy": "なし",
+        "damage": 0,
+        "effect": "効果：進化サイコロとキャラコロを同時に振る。進化サイコロで進化が出たらカメックスに進化し、HPの上限が30上がり、HPも30回復。／キャラコロ：立ち：もう1回自分の番を行う（進化サイコロが失敗でも行う）。"
+      }
+    ]
+  },
+  {
+    "name": "カメックス",
+    "type": "水",
+    "hp": 180,
+    "weakness": "雷",
+    "pack": "進化セット カメックス 03・エネコロ5個（カメールから進化）",
+    "evolveTo": null,
+    "moves": [
+      {
+        "name": "こうらストライク",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×4",
+        "damage": 30,
+        "effect": "効果：次の相手の番、このポケモンが受けるダメージを30少なくする。／キャラコロ：立ち・うつぶせ・横向き〈左/右〉：効果発動。"
+      },
+      {
+        "name": "ダブルランチャー",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×5",
+        "damage": 0,
+        "effect": "効果：このワザはキャラコロを合計2回振る。／キャラコロ：立ち・あおむけ・うつぶせ：成功するたび50ダメージ追加。"
+      },
+      {
+        "name": "ハイドロアンガー",
+        "type": "水",
+        "source": "通常",
+        "energy": "水×6",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：残HP50以下で80ダメージ追加。"
+      },
+      {
+        "name": "げきりゅうシェルター",
+        "type": "水",
+        "source": "通常",
+        "energy": "無×7",
+        "damage": 40,
+        "effect": "キャラコロ：立ち・あおむけ・うつぶせ：次の相手の番、受けるダメージを水エネ数×10軽減。"
+      },
+      {
+        "name": "きあいだま",
+        "type": "闘",
+        "source": "通常",
+        "energy": "闘×1 無×5",
+        "damage": 80,
+        "effect": "キャラコロ：立ち・あおむけ：20ダメージ追加／逆立ち・うつぶせ・横向き〈左/右〉：このワザは失敗する。"
+      }
+    ]
+  }
+];
+const MAX_HP = 180;
+const DEFAULT_HP = 120;
+let currentPokemon = null;
+let selectedMoves = [];
+let tempSelectedIndices = [];
+let usedMoveIndex = null;
+let isEvolveSelecting = false;
+let hpSelf = DEFAULT_HP;
+let hpOpp = DEFAULT_HP;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function typeBadgeHTML(type) {
+  return `<span class="type-badge type-${type}">${type}</span>`;
+}
+function renderPokemonGrid(filterText = '') {
+  const grid = document.getElementById('poke-grid');
+  grid.innerHTML = '';
+  const q = filterText.trim().toLowerCase();
+  const evolvedNames = new Set(POKEMON_DATA.map(p => p.evolveTo).filter(Boolean));
+  POKEMON_DATA.filter(p => !evolvedNames.has(p.name) && (p.name.toLowerCase().includes(q) || p.type.toLowerCase().includes(q))).forEach(p => {
+    const card = document.createElement('button');
+    card.className = 'poke-card';
+    card.innerHTML = `<div class="poke-name">${p.name}</div><div class="poke-meta">${typeBadgeHTML(p.type)}<span>${p.moves.length}ワザ</span></div>${p.evolveTo ? `<span class="evo-tag">進化 → ${p.evolveTo}</span>` : ''}`;
+    card.onclick = () => selectPokemon(p);
+    grid.appendChild(card);
+  });
+}
+document.getElementById('search-input').addEventListener('input', e => renderPokemonGrid(e.target.value));
+function selectPokemon(p) {
+  currentPokemon = p;
+  isEvolveSelecting = false;
+  hpSelf = DEFAULT_HP;
+  hpOpp = DEFAULT_HP;
+  usedMoveIndex = null;
+  openScreenB(p, false);
+}
+function goToScreenA() { showScreen('screen-a'); }
+function openScreenB(pokemon, evolving) {
+  tempSelectedIndices = [];
+  isEvolveSelecting = evolving;
+  document.getElementById('screen-b-title').textContent = evolving ? `${pokemon.name}（進化）のワザを4つ選択` : `${pokemon.name}のワザを4つ選択`;
+  document.getElementById('screen-b-type').innerHTML = typeBadgeHTML(pokemon.type);
+  const backBtn = document.getElementById('btn-b-back');
+  backBtn.style.visibility = evolving ? 'hidden' : 'visible';
+  backBtn.onclick = () => goToScreenA();
+  const startBtn = document.getElementById('btn-start-battle');
+  startBtn.textContent = evolving ? '進化を確定' : 'バトル開始';
+  updateSelectStatus();
+  const list = document.getElementById('move-select-list');
+  list.innerHTML = '';
+  pokemon.moves.forEach((m, idx) => {
+    const card = document.createElement('div');
+    card.className = 'move-select-card';
+    card.innerHTML = `<div class="move-top"><div class="move-title-wrap">${typeBadgeHTML(m.type)}<span class="move-name">${m.name}</span><span class="check-indicator" id="check-${idx}"></span></div><span class="move-dmg">${m.damage === 0 ? '—' : m.damage}</span></div><div class="move-sub"><span>エネ: <b>${m.energy}</b></span><span>${m.source}</span></div><div class="move-effect">${m.effect}</div>`;
+    card.onclick = () => toggleMoveSelection(idx, card);
+    list.appendChild(card);
+  });
+  showScreen('screen-b');
+}
+function toggleMoveSelection(idx, card) {
+  const pos = tempSelectedIndices.indexOf(idx);
+  if (pos !== -1) {
+    tempSelectedIndices.splice(pos, 1);
+    card.classList.remove('selected');
+    document.getElementById(`check-${idx}`).textContent = '';
+  } else {
+    if (tempSelectedIndices.length >= 4) return;
+    tempSelectedIndices.push(idx);
+    card.classList.add('selected');
+    document.getElementById(`check-${idx}`).textContent = '✓ 選択中';
+  }
+  updateSelectStatus();
+}
+function updateSelectStatus() {
+  const count = tempSelectedIndices.length;
+  document.getElementById('select-count').textContent = `選択中: ${count} / 4`;
+  document.getElementById('btn-start-battle').disabled = count !== 4;
+}
+document.getElementById('btn-start-battle').onclick = () => {
+  if (tempSelectedIndices.length !== 4) return;
+  selectedMoves = tempSelectedIndices.map(i => currentPokemon.moves[i]);
+  usedMoveIndex = null;
+  if (isEvolveSelecting) {
+    hpOpp = Math.min(MAX_HP, hpOpp + 30);
+    isEvolveSelecting = false;
+  }
+  renderScreenC();
+  showScreen('screen-c');
+};
+function updateHpBar(who) {
+  const val = who === 'self' ? hpSelf : hpOpp;
+  const pct = Math.max(0, Math.min(100, (val / MAX_HP) * 100));
+  const fill = document.getElementById(`hp-${who}-fill`);
+  const text = document.getElementById(`hp-${who}-text`);
+  fill.style.width = `${pct}%`;
+  fill.classList.remove('mid', 'low');
+  if (pct <= 25) fill.classList.add('low');
+  else if (pct <= 55) fill.classList.add('mid');
+  text.textContent = `${val} / ${MAX_HP}`;
+}
+function changeHp(who, delta) {
+  if (who === 'self') { hpSelf = Math.max(0, Math.min(MAX_HP, hpSelf + delta)); updateHpBar('self'); }
+  else { hpOpp = Math.max(0, Math.min(MAX_HP, hpOpp + delta)); updateHpBar('opp'); }
+}
+function resetHp() {
+  hpSelf = DEFAULT_HP;
+  hpOpp = DEFAULT_HP;
+  updateHpBar('self');
+  updateHpBar('opp');
+}
+function renderScreenC() {
+  updateHpBar('self');
+  updateHpBar('opp');
+  document.getElementById('battle-poke-type').innerHTML = typeBadgeHTML(currentPokemon.type);
+  document.getElementById('battle-poke-name').textContent = currentPokemon.name;
+  document.getElementById('battle-poke-meta').textContent = `弱点: ${currentPokemon.weakness}`;
+  const evoWrap = document.getElementById('evolve-btn-wrap');
+  evoWrap.innerHTML = '';
+  if (currentPokemon.evolveTo) {
+    const btn = document.createElement('button');
+    btn.className = 'btn-evolve';
+    btn.textContent = `進化（→ ${currentPokemon.evolveTo}）`;
+    btn.onclick = () => evolvePokemon();
+    evoWrap.appendChild(btn);
+  }
+  renderBattleMoves();
+}
+function renderBattleMoves() {
+  const container = document.getElementById('battle-moves');
+  container.innerHTML = '';
+  selectedMoves.forEach((m, idx) => {
+    const card = document.createElement('div');
+    card.className = 'battle-move-card' + (usedMoveIndex === idx ? ' used' : '');
+    card.innerHTML = `<span class="used-badge">使用済み</span><div class="move-top" style="padding-right: 60px;"><div class="move-title-wrap">${typeBadgeHTML(m.type)}<span class="move-name">${m.name}</span></div><span class="move-dmg">${m.damage === 0 ? '—' : m.damage}</span></div><div class="move-sub"><span>エネ: <b>${m.energy}</b></span></div><div class="move-effect">${m.effect}</div>`;
+    card.onclick = () => { usedMoveIndex = idx; renderBattleMoves(); };
+    container.appendChild(card);
+  });
+}
+function evolvePokemon() {
+  const nextPoke = POKEMON_DATA.find(p => p.name === currentPokemon.evolveTo);
+  if (!nextPoke) return;
+  currentPokemon = nextPoke;
+  usedMoveIndex = null;
+  if (nextPoke.moves.length <= 4) {
+    selectedMoves = nextPoke.moves.slice(0, 4);
+    hpOpp = Math.min(MAX_HP, hpOpp + 30);
+    renderScreenC();
+  } else {
+    openScreenB(nextPoke, true);
+  }
+}
+renderPokemonGrid();
+</script>
+</body>
+</html>
