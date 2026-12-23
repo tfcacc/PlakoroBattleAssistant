@@ -2670,6 +2670,7 @@ function renderScreenC() {
 function renderBattleMoves() {
   const container = document.getElementById('battle-moves');
   container.innerHTML = '';
+  const hasEvolveChance = selectedMoves.some(m => m.name === '進化チャンス！');
   selectedMoves.forEach((m, idx) => {
     const card = document.createElement('div');
     card.className = 'battle-move-card' + (usedMoveIndex === idx ? ' used' : '');
